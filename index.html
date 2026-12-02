@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <!-- This line makes the page fit phone screens instead of showing a tiny desktop page -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Great One Tracker</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <h1>Great One Tracker</h1>
+
+    <!-- Species picker. The <option>s get added by app.js from the SPECIES list -->
+    <label for="species">Species</label>
+    <select id="species"></select>
+
+    <!-- The kill count for the selected species -->
+    <p class="count-label">Kills since last Great One</p>
+    <p id="count" class="count">0</p>
+
+    <button id="plus" class="plus">+1 kill</button>
+
+    <div class="row">
+      <button id="minus" class="small">−1 (undo)</button>
+      <button id="greatOne" class="small gold">Got a Great One!</button>
+    </div>
+
+    <h2>My Great Ones</h2>
+    <ul id="log"></ul>
+    <p id="emptyLog" class="muted">None yet. Keep grinding.</p>
+  </main>
+
+  <footer>
+    Unofficial fan-made tool. Not affiliated with Expansive Worlds or Avalanche Studios Group.
+    Your progress is saved only in this browser.
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
