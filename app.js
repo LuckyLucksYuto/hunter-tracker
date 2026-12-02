@@ -36,7 +36,8 @@ function freshState() {
   return {
     v: 2,
     species: SPECIES[0],
-    show: { diamond: true, rare: true, superRare: true, fur: true },
+    show: { diamond: true, rare: true, superRare: true, fur: true, awake: true },
+    seenIntro: false,
     log: {},
   };
 }
@@ -48,6 +49,7 @@ function migrate(raw) {
 
   if (raw.v === 2 && raw.log && typeof raw.log === "object") {
     if (SPECIES.includes(raw.species)) s.species = raw.species;
+    s.seenIntro = raw.seenIntro === true;
     if (raw.show && typeof raw.show === "object") {
       for (const key of Object.keys(s.show)) {
         if (typeof raw.show[key] === "boolean") s.show[key] = raw.show[key];
@@ -202,11 +204,52 @@ function addEvent(type, fur) {
   render();
   bumpCounter();
 
-  const msg = type === "g"
-    ? `★ Great One ${species} logged!`
-    : `${LABELS[type]}${fur ? ` (${fur})` : ""} logged`;
+  const grind = computeStats(species).grind.kills;
+  let msg;
+  if (type === "g") {
+    msg = `★ Great One ${species} logged!`;
+    celebrate(species, computeStats(species).goList.at(-1).kill);
+  } else {
+    msg = `${LABELS[type]}${fur ? ` (${fur})` : ""} · kill ${grind}`;
+    if (grind % 50 === 0) msg = `${grind} kills this grind! Keep going`;
+  }
   toast(msg, () => removeEvent(species, event, true));
+  keepAwake();
 }
+
+// Big gold screen when a Great One is logged. Tap anywhere to close.
+let celebrateTimer;
+function celebrate(species, kill) {
+  $("celebrateText").textContent = `${species} on kill ${kill}`;
+  const box = $("celebrate");
+  box.hidden = false;
+  clearTimeout(celebrateTimer);
+  celebrateTimer = setTimeout(() => { box.hidden = true; }, 4000);
+}
+$("celebrate").addEventListener("click", () => {
+  $("celebrate").hidden = true;
+});
+
+// ===== Keep the screen on (Wake Lock) =====
+// Stops the phone auto-locking while it sits next to you during a hunt.
+let wakeLock = null;
+const canWake = "wakeLock" in navigator;
+async function keepAwake() {
+  if (!canWake) return;
+  const want = state.show.awake && document.visibilityState === "visible";
+  if (want && !wakeLock) {
+    try {
+      wakeLock = await navigator.wakeLock.request("screen");
+      wakeLock.addEventListener("release", () => { wakeLock = null; });
+    } catch (error) {
+      wakeLock = null; // e.g. low battery mode said no
+    }
+  } else if (!want && wakeLock) {
+    wakeLock.release();
+    wakeLock = null;
+  }
+}
+document.addEventListener("visibilitychange", keepAwake);
 
 function removeEvent(species, event, quiet) {
   const list = eventsFor(species);
@@ -330,9 +373,20 @@ function renderHunt() {
   const show = state.show;
 
   $("grindCount").textContent = s.grind.kills;
-  $("grindSub").textContent =
-    `All-time ${plural(s.kills, "kill")} · ${plural(s.gos, "Great One")}` +
-    (s.today ? ` · ${s.today} today` : "");
+  $("qsKills").textContent = s.kills;
+  $("qsGOs").textContent = s.gos;
+  $("qsGOs").classList.toggle("gold-num", s.gos > 0);
+  $("qsToday").textContent = s.today;
+
+  // First-visit tips: only when nothing has been logged anywhere yet.
+  const anything = Object.values(state.log).some((list) => list.length > 0);
+  $("welcome").hidden = state.seenIntro || anything;
+
+  // Show each species' current grind in the picker, e.g. "Red Deer · 37".
+  for (const option of $("species").options) {
+    const g = computeStats(option.value).grind.kills;
+    option.textContent = g ? `${option.value} · ${g}` : option.value;
+  }
 
   const chips = [];
   if (show.diamond) chips.push(["diamond", "Diamonds", s.grind.diamonds]);
@@ -340,11 +394,12 @@ function renderHunt() {
   if (show.superRare) chips.push(["super", "Super Rares", s.grind.supers]);
   $("grindChips").replaceChildren(
     ...chips.map(([cls, label, n]) => {
-      const chip = el("span", `chip ${cls}`);
-      chip.append(el("span", "dot"), `${label} `, el("b", "", n));
+      const chip = el("div", `chip ${cls}`);
+      chip.append(el("b", "", n), el("span", "", label));
       return chip;
     })
   );
+  $("grindChips").style.gridTemplateColumns = `repeat(${chips.length || 1}, 1fr)`;
 
   let anyTag = false;
   document.querySelectorAll(".btn-tag").forEach((button) => {
@@ -355,14 +410,22 @@ function renderHunt() {
   $("tagRow").hidden = !anyTag;
   $("tagHint").hidden = !anyTag;
 
-  // Recent activity: newest first, last 8.
+  // Recent activity: newest first, last 8. Each shows its kill number in the grind.
   const list = eventsFor(state.species);
+  const killNo = new Map();
+  let n = 0;
+  for (const e of list) {
+    n += 1 + (e.t === "g" ? e.x || 0 : 0);
+    killNo.set(e, n);
+    if (e.t === "g") n = 0;
+  }
   const recent = list.slice(-8).reverse();
   $("recent").replaceChildren(
     ...recent.map((event) => {
       const li = el("li");
       const main = el("div", "event-main");
-      const title = el("div", "event-title", LABELS[event.t]);
+      const label = event.t === "g" ? `★ Great One on kill ${killNo.get(event)}` : `${LABELS[event.t]} #${killNo.get(event)}`;
+      const title = el("div", "event-title", label);
       if (event.f) title.append(el("span", "event-fur", ` · ${event.f}`));
       main.append(title, el("div", "event-time", timeAgo(event.at)));
       const remove = el("button", "remove", "×");
@@ -574,7 +637,27 @@ document.querySelectorAll("[data-setting]").forEach((input) => {
     state.show[input.dataset.setting] = input.checked;
     save();
     render();
+    keepAwake();
   });
+});
+if (!canWake) {
+  $("awakeRow").hidden = true;
+  $("awakeUnsupported").hidden = false;
+}
+
+// Tips
+$("btnWelcome").addEventListener("click", () => {
+  state.seenIntro = true;
+  save();
+  render();
+});
+$("btnShowTips").addEventListener("click", () => {
+  state.seenIntro = false;
+  // Show tips even if there's data: temporarily mark as unseen and jump to Hunt.
+  save();
+  render();
+  $("welcome").hidden = false;
+  showView("hunt");
 });
 
 // Backup: download
@@ -660,3 +743,4 @@ setInterval(renderHunt, 60000);
 // ===================================================================
 save(); // stores old version-1 data in the new format
 render();
+keepAwake();

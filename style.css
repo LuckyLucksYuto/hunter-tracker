@@ -5,7 +5,7 @@
   --surface-2: #252d27;
   --line: #313a33;
   --text: #eef2ec;
-  --muted: #98a59a;
+  --muted: #b0bcb2;
   --green: #5c9a55;
   --green-press: #487a42;
   --diamond: #63c6ec;
@@ -120,19 +120,74 @@ main {
   40% { transform: scale(1.12); }
   100% { transform: scale(1); }
 }
-.sub { color: var(--muted); font-size: 0.9rem; margin-top: 8px; }
-
-.chips { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; }
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: var(--surface-2);
-  border-radius: 999px;
-  padding: 4px 10px;
-  font-size: 0.85rem;
+/* All-time / Great Ones / Today row under the big number */
+.quick-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
 }
-.chip b { font-variant-numeric: tabular-nums; }
+.quick-stats div + div { border-left: 1px solid var(--line); }
+.quick-stats b {
+  display: block;
+  font-size: 1.5rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.quick-stats span { display: block; color: var(--muted); font-size: 0.8rem; margin-top: 2px; }
+.quick-stats .gold-num { color: var(--gold); }
+
+/* This grind's diamonds / rares / super rares: one row of small coloured tiles */
+.chips { display: grid; gap: 8px; }
+.chips:empty { display: none; }
+.chip {
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 7px 4px;
+}
+.chip b { display: block; font-size: 1.3rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.chip span { display: block; font-size: 0.78rem; color: var(--muted); }
+.chip.diamond { border-color: rgba(99, 198, 236, 0.45); }
+.chip.diamond b { color: var(--diamond); }
+.chip.rare { border-color: rgba(192, 140, 240, 0.45); }
+.chip.rare b { color: var(--rare); }
+.chip.super { border-color: rgba(192, 140, 240, 0.45); }
+.chip.super b {
+  background: linear-gradient(135deg, var(--super-a), var(--super-b));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* First-visit tips */
+.welcome { border-color: rgba(92, 154, 85, 0.6); }
+.welcome ol { margin: 0 0 12px; padding-left: 20px; line-height: 1.5; }
+.welcome li { margin-bottom: 6px; }
+.welcome .btn { width: 100%; }
+
+/* Great One celebration */
+.celebrate {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at center, rgba(90, 70, 20, 0.97), rgba(10, 12, 11, 0.98) 70%);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  animation: fade-in 0.25s ease;
+  cursor: pointer;
+}
+.celebrate-inner { text-align: center; padding: 24px; animation: pop 0.5s cubic-bezier(0.2, 1.4, 0.4, 1); }
+.celebrate-star { font-size: 6rem; color: var(--gold); line-height: 1; text-shadow: 0 0 40px rgba(227, 181, 76, 0.8); }
+.celebrate-title { font-size: 2.6rem; font-weight: 900; letter-spacing: 0.04em; color: var(--gold); margin-top: 8px; }
+.celebrate-text { font-size: 1.2rem; margin-top: 8px; }
+.celebrate-tap { color: var(--muted); font-size: 0.85rem; margin-top: 28px; }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes pop { from { transform: scale(0.5); opacity: 0; } }
 
 .dot {
   width: 10px;

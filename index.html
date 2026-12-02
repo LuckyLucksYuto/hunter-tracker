@@ -10,7 +10,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="theme-color" content="#121614">
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
   <header class="top">
@@ -23,11 +23,27 @@
   <main>
     <!-- ========== HUNT ========== -->
     <section id="view-hunt" class="view">
+      <!-- First-visit tips -->
+      <div id="welcome" class="card welcome" hidden>
+        <h2 class="card-title">How it works</h2>
+        <ol>
+          <li>Pick the species you're grinding at the top.</li>
+          <li>Tap <b>+1 Kill</b> for every animal you harvest. Use <b>Diamond</b>, <b>Rare</b> or <b>Super Rare</b> instead when it's one of those.</li>
+          <li>Got the Great One? Tap the gold button. Your grind starts again at 0.</li>
+        </ol>
+        <p class="hint left">Made a mistake? Every tap can be undone.</p>
+        <button id="btnWelcome" class="btn primary">Got it</button>
+      </div>
+
       <div class="card counter-card">
         <div class="eyebrow">Kills this grind</div>
         <div id="grindCount" class="big-count">0</div>
         <div id="grindChips" class="chips"></div>
-        <div id="grindSub" class="sub"></div>
+        <div class="quick-stats">
+          <div><b id="qsKills">0</b><span>All-time kills</span></div>
+          <div><b id="qsGOs">0</b><span>Great Ones</span></div>
+          <div><b id="qsToday">0</b><span>Today</span></div>
+        </div>
       </div>
 
       <button id="btnKill" class="btn-kill">+1 Kill</button>
@@ -67,6 +83,13 @@
         <label class="toggle"><span>Rares</span><input type="checkbox" data-setting="rare"><i></i></label>
         <label class="toggle"><span>Super Rares <small>(rare fur + diamond)</small></span><input type="checkbox" data-setting="superRare"><i></i></label>
         <label class="toggle"><span>Fur types <small>(ask for the fur on rares)</small></span><input type="checkbox" data-setting="fur"><i></i></label>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">While hunting</h2>
+        <label id="awakeRow" class="toggle"><span>Keep screen on <small>(phone won't lock while this page is open)</small></span><input type="checkbox" data-setting="awake"><i></i></label>
+        <p id="awakeUnsupported" class="hint left" hidden>Keep screen on isn't supported in this browser.</p>
+        <button id="btnShowTips" class="btn secondary">Show the how-it-works tips again</button>
       </div>
 
       <div class="card">
@@ -111,12 +134,22 @@
     </div>
   </div>
 
+  <!-- Great One celebration -->
+  <div id="celebrate" class="celebrate" hidden>
+    <div class="celebrate-inner">
+      <div class="celebrate-star">★</div>
+      <div class="celebrate-title">GREAT ONE!</div>
+      <div id="celebrateText" class="celebrate-text"></div>
+      <div class="celebrate-tap">Tap to continue</div>
+    </div>
+  </div>
+
   <!-- Little message at the bottom with an Undo button -->
   <div id="toast" class="toast" role="status">
     <span id="toastMsg"></span>
     <button id="toastUndo" class="toast-undo">Undo</button>
   </div>
 
-  <script src="app.js?v=4"></script>
+  <script src="app.js?v=6"></script>
 </body>
 </html>
