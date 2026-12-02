@@ -2,43 +2,121 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <!-- This line makes the page fit phone screens instead of showing a tiny desktop page -->
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Great One Tracker</title>
+  <meta name="description" content="Free grind tracker for theHunter: Call of the Wild. Count kills, diamonds, rares, super rares, furs and Great Ones.">
   <!-- Name and colour used when added to an iPhone home screen -->
   <meta name="apple-mobile-web-app-title" content="GO Tracker">
-  <meta name="theme-color" content="#1d2420">
-  <link rel="stylesheet" href="style.css">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#121614">
+  <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
-  <main>
-    <h1>Great One Tracker</h1>
-
-    <!-- Species picker. The <option>s get added by app.js from the SPECIES list -->
-    <label for="species">Species</label>
-    <select id="species"></select>
-
-    <!-- The kill count for the selected species -->
-    <p class="count-label">Kills since last Great One</p>
-    <p id="count" class="count">0</p>
-
-    <button id="plus" class="plus">+1 kill</button>
-
-    <div class="row">
-      <button id="minus" class="small">−1 (undo)</button>
-      <button id="greatOne" class="small gold">Got a Great One!</button>
+  <header class="top">
+    <div class="brand">Great One Tracker</div>
+    <div class="select-wrap">
+      <select id="species" aria-label="Species"></select>
     </div>
+  </header>
 
-    <h2>My Great Ones</h2>
-    <ul id="log"></ul>
-    <p id="emptyLog" class="muted">None yet. Keep grinding.</p>
+  <main>
+    <!-- ========== HUNT ========== -->
+    <section id="view-hunt" class="view">
+      <div class="card counter-card">
+        <div class="eyebrow">Kills this grind</div>
+        <div id="grindCount" class="big-count">0</div>
+        <div id="grindChips" class="chips"></div>
+        <div id="grindSub" class="sub"></div>
+      </div>
+
+      <button id="btnKill" class="btn-kill">+1 Kill</button>
+
+      <div id="tagRow" class="tag-row">
+        <button class="btn-tag diamond" data-type="d"><span class="dot"></span>Diamond</button>
+        <button class="btn-tag rare" data-type="r"><span class="dot"></span>Rare</button>
+        <button class="btn-tag super" data-type="s"><span class="dot"></span>Super Rare</button>
+      </div>
+      <p id="tagHint" class="hint">Each button logs one harvested animal.</p>
+
+      <button id="btnGO" class="btn-go">★ Got a Great One!</button>
+
+      <div class="section-head">
+        <h2>Recent</h2>
+        <button id="btnUndo" class="link-btn">Undo last</button>
+      </div>
+      <ul id="recent" class="event-list"></ul>
+      <p id="recentEmpty" class="empty">Nothing logged for this species yet. Go hunt.</p>
+    </section>
+
+    <!-- ========== STATS ========== -->
+    <section id="view-stats" class="view" hidden>
+      <div id="statsSpecies"></div>
+
+      <div class="section-head"><h2>All species</h2></div>
+      <ul id="overview" class="overview-list"></ul>
+      <p id="overviewEmpty" class="empty">No hunts logged yet.</p>
+    </section>
+
+    <!-- ========== SETTINGS ========== -->
+    <section id="view-settings" class="view" hidden>
+      <div class="card">
+        <h2 class="card-title">Trackers</h2>
+        <p class="hint left">Turn on only what you're grinding for.</p>
+        <label class="toggle"><span>Diamonds</span><input type="checkbox" data-setting="diamond"><i></i></label>
+        <label class="toggle"><span>Rares</span><input type="checkbox" data-setting="rare"><i></i></label>
+        <label class="toggle"><span>Super Rares <small>(rare fur + diamond)</small></span><input type="checkbox" data-setting="superRare"><i></i></label>
+        <label class="toggle"><span>Fur types <small>(ask for the fur on rares)</small></span><input type="checkbox" data-setting="fur"><i></i></label>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Backup</h2>
+        <p class="hint left">Your progress lives only in this browser. Download a backup now and then, or to move to another device.</p>
+        <div class="btn-row">
+          <button id="btnExport" class="btn secondary">Download backup</button>
+          <button id="btnImport" class="btn secondary">Restore backup</button>
+        </div>
+        <input id="importFile" type="file" accept="application/json,.json" hidden>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Reset</h2>
+        <div class="btn-row">
+          <button id="btnResetSpecies" class="btn danger-outline">Reset this species</button>
+          <button id="btnResetAll" class="btn danger-outline">Reset everything</button>
+        </div>
+      </div>
+
+      <p class="about">
+        Unofficial fan-made tool. Not affiliated with Expansive Worlds or Avalanche Studios Group.
+        This is a manual tracker only. It doesn't read or change the game.
+      </p>
+    </section>
   </main>
 
-  <footer>
-    Unofficial fan-made tool. Not affiliated with Expansive Worlds or Avalanche Studios Group.
-    Your progress is saved only in this browser.
-  </footer>
+  <nav class="tabs" aria-label="Sections">
+    <button class="tab active" data-view="hunt">Hunt</button>
+    <button class="tab" data-view="stats">Stats</button>
+    <button class="tab" data-view="settings">Settings</button>
+  </nav>
 
-  <script src="app.js"></script>
+  <!-- Pop-up sheet (fur picker, confirmations) -->
+  <div id="sheet" class="sheet" hidden>
+    <div class="sheet-backdrop" data-close></div>
+    <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+      <h3 id="sheetTitle"></h3>
+      <p id="sheetText" class="sheet-text"></p>
+      <div id="sheetContent"></div>
+      <div id="sheetActions" class="sheet-actions"></div>
+    </div>
+  </div>
+
+  <!-- Little message at the bottom with an Undo button -->
+  <div id="toast" class="toast" role="status">
+    <span id="toastMsg"></span>
+    <button id="toastUndo" class="toast-undo">Undo</button>
+  </div>
+
+  <script src="app.js?v=4"></script>
 </body>
 </html>
